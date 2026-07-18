@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Premium Video Dubbing Pipeline</title>
+    <!-- Outfit Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            --button-glow: 0 0 20px rgba(168, 85, 247, 0.4);
+            --text-heading: #f3f4f6;
+            --text-body: #9ca3af;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --accent-color: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 10%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
+                radial-gradient(at 50% 80%, rgba(168, 85, 247, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-heading);
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header p {
+            color: var(--text-body);
+            font-size: 1.1rem;
+            font-weight: 300;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Glassmorphic Panel Card */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .glass-card {
+                padding: 24px;
+            }
+            header h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: #d1d5db;
+        }
+
+        /* Custom inputs styling */
+        input[type="text"], select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: #a855f7;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+        }
+
+        /* Fix for select dropdown contrast in dark mode */
+        select option {
+            background-color: var(--bg-color);
+            color: var(--text-heading);
+        }
+
+        /* Tab Switcher */
+        .tab-container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-body);
+            padding: 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .upload-area:hover, .upload-area.drag-over {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 2.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .upload-area span {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--text-body);
+        }
+
+        .upload-area .selected-file {
+            font-weight: 500;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Dub Button */
+        .btn-submit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--button-glow);
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        /* Status & Processing State overlay */
+        .status-container {
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 32px;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .status-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pending { background: rgba(234, 179, 8, 0.15); color: #eab308; border: 1px solid rgba(234, 179, 0, 0.3); }
+        .badge-running { background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-completed { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-failed { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        /* Progress Steps */
+        .steps-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .step-item.active {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.03);
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 0.95rem;
+            color: var(--text-body);
+            transition: all 0.4s ease;
+        }
+
+        .step-item.completed .step-icon {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .step-item.active .step-icon {
+            background: rgba(168, 85, 247, 0.25);
+            color: #e886ff;
+            animation: pulse-border 1.5s infinite;
+        }
+
+        .step-label {
+            font-weight: 500;
+            color: var(--text-body);
+            flex: 1;
+        }
+
+        .step-item.active .step-label {
+            color: #fff;
+        }
+
+        .step-status-text {
+            font-size: 0.85rem;
+            color: var(--text-body);
+            margin-top: 2px;
+        }
+
+        .step-badge {
+            font-size: 0.8rem;
+            color: #8b949e;
+        }
+
+        /* Error Banner */
+        .error-banner {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 12px;
+            padding: 16px;
+            color: #ff8888;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: shake 0.3s ease;
+        }
+
+        /* Video output container */
+        .video-box {
+            margin-top: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            margin-top: 32px;
+        }
+
+        .btn-download {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #fff;
+            color: var(--bg-color);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Floating particles behind card */
+        .decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .decor-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+        }
+
+        .decor-1 {
+            width: 300px;
+            height: 300px;
+            background: #818cf8;
+            top: 10%;
+            left: -5%;
+        }
+
+        .decor-2 {
+            width: 400px;
+            height: 400px;
+            background: #d946ef;
+            bottom: 10%;
+            right: -10%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="decorations">
+        <div class="decor-circle decor-1"></div>
+        <div class="decor-circle decor-2"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🎬 DubAI Pipeline</h1>
+            <p>Convert videos to any language with auto-diarization, translation & synced voiceover</p>
+        </header>
+
+        <main class="glass-card">
+            <div id="error-container" class="error-banner hidden">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div id="error-message">Error processing video</div>
+            </div>
+
+            <form id="dub-form" onsubmit="submitDubRequest(event)">
+                <!-- Input Source Tabs -->
+                <div class="form-group">
+                    <label>Video Input Source</label>
+                    <div class="tab-container">
+                        <button type="button" class="tab-btn active" onclick="switchInputTab('url')">URL / Local Path</button>
+                        <button type="button" class="tab-btn" onclick="switchInputTab('file')">Upload File</button>
+                    </div>
+                </div>
+
+                <!-- URL or Path Input -->
+                <div class="form-group" id="url-group">
+                    <label for="video-url">YouTube URL or Path</label>
+                    <input type="text" id="video-url" name="video_url" placeholder="https://www.youtube.com/watch?v=... or inputs/test_video.mp4">
+                </div>
+
+                <!-- File upload drag / drop -->
+                <div class="form-group hidden" id="file-group">
+                    <label>Upload Local Video</label>
+                    <div class="upload-area" onclick="document.getElementById('video-file').click()" id="drop-zone">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Drag & drop video here or <strong>click to browse</strong></span>
+                        <span class="selected-file" id="selected-file-label">No file selected</span>
+                        <input type="file" id="video-file" name="video_file" class="hidden" accept="video/*" onchange="handleFileChange(event)">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- Language mode select -->
+                    <div class="form-group">
+                        <label for="language-mode">Transcription Mode</label>
+                        <select id="language-mode" name="language_mode">
+                            <option value="english" selected>English (Whisper + Pyannote)</option>
+                            <option value="hinglish">Hinglish (Sarvam Batch API)</option>
+                        </select>
+                    </div>
+
+                    <!-- Target language select -->
+                    <div class="form-group">
+                        <label for="target-language">Target Language</label>
+                        <select id="target-language" name="target_language">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="btn-dub">
+                    <i class="fa-solid fa-play"></i> Start Dubbing Process
+                </button>
+            </form>
+
+            <!-- Status Indicator Section -->
+            <div id="status-section" class="status-container hidden">
+                <div class="status-header">
+                    <div class="status-title">Job Processing Status</div>
+                    <span id="status-badge" class="badge badge-pending">Pending</span>
+                </div>
+
+                <!-- Step Checklist -->
+                <ul class="steps-list">
+                    <li class="step-item" id="step-extract_audio">
+                        <div class="step-icon"><i class="fa-solid fa-music"></i></div>
+                        <div class="step-label">
+                            <div>Audio Extraction</div>
+                            <div class="step-status-text" id="status-extract_audio">Waiting to start...</div>
+                        </div>
+                        <div class="step-badge">1/5</div>
+                    </li>
+                    <li class="step-item" id="step-transcribe">
+                        <div class="step-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+                        <div class="step-label">
+                            <div>Transcription & Diarization</div>
+                            <div class="step-status-text" id="status-transcribe">Waiting to start...</div>
+                        </div>
+                        <div class="step-badge">2/5</div>
+                    </li>
+                    <li class="step-item" id="step-translate">
+                        <div class="step-icon"><i class="fa-solid fa-language"></i></div>
+                        <div class="step-label">
+                            <div>Translation</div>
+                            <div class="step-status-text" id="status-translate">Waiting to start...</div>
+                        </div>
+                        <div class="step-badge">3/5</div>
+                    </li>
+                    <li class="step-item" id="step-generate_tts">
+                        <div class="step-icon"><i class="fa-solid fa-volume-high"></i></div>
+                        <div class="step-label">
+                            <div>Dubbed Audio Generation (TTS)</div>
+                            <div class="step-status-text" id="status-generate_tts">Waiting to start...</div>
+                        </div>
+                        <div class="step-badge">4/5</div>
+                    </li>
+                    <li class="step-item" id="step-sync_audio_video">
+                        <div class="step-icon"><i class="fa-solid fa-clapperboard"></i></div>
+                        <div class="step-label">
+                            <div>Video & Audio Synchronization</div>
+                            <div class="step-status-text" id="status-sync_audio_video">Waiting to start...</div>
+                        </div>
+                        <div class="step-badge">5/5</div>
+                    </li>
+                </ul>
+
+                <!-- Completed Output Player -->
+                <div id="output-box" class="hidden">
+                    <div class="video-box-header">
+                        <h3>🎉 Dubbing Complete!</h3>
+                        <a href="#" id="download-link" class="btn-download" download>
+                            <i class="fa-solid fa-download"></i> Download Video
+                        </a>
+                    </div>
+                    <div class="video-box">
+                        <video id="output-player" controls>
+                            Your browser does not support HTML5 video.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let selectedTab = 'url';
+        let pollingInterval = null;
+
+        // Fetch supported languages when loaded
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const response = await fetch('/api/languages');
+                const langs = await response.json();
+                const selectEl = document.getElementById('target-language');
+                selectEl.innerHTML = '';
+                
+                // Sort by default first (Hindi code 'hi'), then sort others alphabetically
+                const langList = Object.entries(langs).map(([key, info]) => ({ key, ...info }));
+                langList.sort((a, b) => {
+                    if (a.code === 'hi') return -1;
+                    if (b.code === 'hi') return 1;
+                    return a.name.localeCompare(b.name);
+                });
+
+                langList.forEach(lang => {
+                    const option = document.createElement('option');
+                    option.value = lang.code;
+                    option.textContent = lang.name;
+                    selectEl.appendChild(option);
+                });
+            } catch (err) {
+                console.error("Failed to load languages:", err);
+            }
+
+            // Drag and drop setup for uploaded file
+            const dropZone = document.getElementById('drop-zone');
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('drag-over');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('drag-over');
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if(files.length > 0) {
+                    document.getElementById('video-file').files = files;
+                    updateFileLabel(files[0].name);
+                }
+            }, false);
+        });
+
+        function switchInputTab(tab) {
+            selectedTab = tab;
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            
+            if (tab === 'url') {
+                tabBtns[0].classList.add('active');
+                tabBtns[1].classList.remove('active');
+                document.getElementById('url-group').classList.remove('hidden');
+                document.getElementById('file-group').classList.add('hidden');
+            } else {
+                tabBtns[0].classList.remove('active');
+                tabBtns[1].classList.add('active');
+                document.getElementById('url-group').classList.add('hidden');
+                document.getElementById('file-group').classList.remove('hidden');
+            }
+        }
+
+        function handleFileChange(e) {
+            const files = e.target.files;
+            if(files.length > 0) {
+                updateFileLabel(files[0].name);
+            }
+        }
+
+        function updateFileLabel(name) {
+            const label = document.getElementById('selected-file-label');
+            label.textContent = `Selected: ${name}`;
+            label.style.color = '#a855f7';
+        }
+
+        async function submitDubRequest(event) {
+            event.preventDefault();
+            
+            // Validation
+            const errorContainer = document.getElementById('error-container');
+            const errorMsg = document.getElementById('error-message');
+            errorContainer.classList.add('hidden');
+
+            const videoUrl = document.getElementById('video-url').value.trim();
+            const fileInput = document.getElementById('video-file');
+            
+            if (selectedTab === 'url' && !videoUrl) {
+                showError("Please specify a YouTube URL or a local input path.");
+                return;
+            }
+            if (selectedTab === 'file' && fileInput.files.length === 0) {
+                showError("Please pick a video file to upload.");
+                return;
+            }
+
+            // Disable Submit Button state
+            const btn = document.getElementById('btn-dub');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch loading-spinner"></i> Initializing job...`;
+
+            const formData = new FormData();
+            formData.append("language_mode", document.getElementById('language-mode').value);
+            formData.append("target_language", document.getElementById('target-language').value);
+
+            if (selectedTab === 'url') {
+                formData.append("video_url", videoUrl);
+            } else {
+                formData.append("video_file", fileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch('/api/dub', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errObj = await response.json();
+                    throw new Error(errObj.detail || "Server error submitting job");
+                }
+
+                const result = await response.json();
+                startJobPolling(result.job_id);
+
+            } catch (err) {
+                showError(err.message);
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> Start Dubbing Process`;
+            }
+        }
+
+        function showError(msg) {
+            const container = document.getElementById('error-container');
+            const placeholder = document.getElementById('error-message');
+            placeholder.textContent = msg;
+            container.classList.remove('hidden');
+        }
+
+        function startJobPolling(jobId) {
+            // Show status UI
+            document.getElementById('status-section').classList.remove('hidden');
+            
+            // Clear previous outputs
+            document.getElementById('output-box').classList.add('hidden');
+            
+            // Reset steps styling
+            const steps = ['extract_audio', 'transcribe', 'translate', 'generate_tts', 'sync_audio_video'];
+            steps.forEach(s => {
+                const item = document.getElementById(`step-${s}`);
+                item.className = 'step-item';
+                document.getElementById(`status-${s}`).textContent = 'Waiting to start...';
+                item.querySelector('.step-icon').innerHTML = getDefaultStepIcon(s);
+            });
+
+            if (pollingInterval) clearInterval(pollingInterval);
+
+            // Instant first check
+            pollJob(jobId);
+
+            pollingInterval = setInterval(() => {
+                pollJob(jobId);
+            }, 2500);
+        }
+
+        async function pollJob(jobId) {
+            try {
+                const response = await fetch(`/api/jobs/${jobId}`);
+                if (!response.ok) return;
+
+                const job = await response.json();
+                updateStatusUI(job);
+
+                if (job.status === 'completed' || job.status === 'failed') {
+                    clearInterval(pollingInterval);
+                    pollingInterval = null;
+                    
+                    const btn = document.getElementById('btn-dub');
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-play"></i> Start Dubbing Process`;
+                }
+
+            } catch (err) {
+                console.error("Error polling job status:", err);
+            }
+        }
+
+        function updateStatusUI(job) {
+            const badge = document.getElementById('status-badge');
+            badge.textContent = job.status;
+            badge.className = `badge badge-${job.status}`;
+
+            const order = ['extract_audio', 'transcribe', 'translate', 'generate_tts', 'sync_audio_video'];
+            let currentStepIdx = -1;
+
+            if (job.status === 'running') {
+                if (job.current_step_num === '1/5') currentStepIdx = 0;
+                else if (job.current_step_num === '2/5') currentStepIdx = 1;
+                else if (job.current_step_num === '3/5') currentStepIdx = 2;
+                else if (job.current_step_num === '4/5') currentStepIdx = 3;
+                else if (job.current_step_num === '5/5') currentStepIdx = 4;
+            } else if (job.status === 'completed') {
+                currentStepIdx = 5; // All steps done
+            }
+
+            order.forEach((stepName, index) => {
+                const stepItem = document.getElementById(`step-${stepName}`);
+                const statusText = document.getElementById(`status-${stepName}`);
+                const iconContainer = stepItem.querySelector('.step-icon');
+
+                if (index < currentStepIdx) {
+                    // Completed step
+                    stepItem.className = 'step-item completed';
+                    iconContainer.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                    
+                    // Add details
+                    if (stepName === 'extract_audio') {
+                        statusText.textContent = 'Audio file extracted successfully.';
+                    } else if (stepName === 'transcribe') {
+                        statusText.textContent = `Completed: ${job.speakers_count || 0} speakers, ${job.segments_count || 0} segments.`;
+                    } else if (stepName === 'translate') {
+                        statusText.textContent = `Translated ${job.translated_count || 0} segments.`;
+                    } else if (stepName === 'generate_tts') {
+                        statusText.textContent = 'Dubbed voiceover audio generated.';
+                    } else if (stepName === 'sync_audio_video') {
+                        statusText.textContent = 'Output synced.';
+                    }
+                } 
+                else if (index === currentStepIdx && job.status === 'running') {
+                    // Currently active step
+                    stepItem.className = 'step-item active';
+                    iconContainer.innerHTML = `<i class="fa-solid fa-circle-notch loading-spinner"></i>`;
+                    statusText.textContent = `${job.current_step}...`;
+                } 
+                else {
+                    // Pending step
+                    stepItem.className = 'step-item';
+                    iconContainer.innerHTML = getDefaultStepIcon(stepName);
+                    
+                    if (job.status === 'failed' && index >= currentStepIdx) {
+                        statusText.textContent = 'Cancelled due to failure.';
+                    } else {
+                        statusText.textContent = 'Waiting to start...';
+                    }
+                }
+            });
+
+            if (job.status === 'completed') {
+                const outputBox = document.getElementById('output-box');
+                const downloadLink = document.getElementById('download-link');
+                const player = document.getElementById('output-player');
+
+                downloadLink.href = `/api/jobs/${job.id}/download`;
+                
+                // Directly stream using the mounted static output route
+                // The backend outputs it into outputs/xxx_dubbed.mp4
+                // We're converting final_video_path window representation to /outputs/xxx
+                const relativePath = job.final_video_path.replace(/\\/g, '/');
+                let pathSegments = relativePath.split('/');
+                let filename = pathSegments[pathSegments.length - 1];
+
+                player.src = `/outputs/${filename}`;
+                outputBox.classList.remove('hidden');
+                player.load();
+            }
+
+            if (job.status === 'failed') {
+                showError(job.error || "Dubbing process failed. Please check inputs and server logs.");
+            }
+        }
+
+        function getDefaultStepIcon(stepName) {
+            switch(stepName) {
+                case 'extract_audio': return `<i class="fa-solid fa-music"></i>`;
+                case 'transcribe': return `<i class="fa-solid fa-microphone-lines"></i>`;
+                case 'translate': return `<i class="fa-solid fa-language"></i>`;
+                case 'generate_tts': return `<i class="fa-solid fa-volume-high"></i>`;
+                case 'sync_audio_video': return `<i class="fa-solid fa-clapperboard"></i>`;
+            }
+        }
+    </script>
+</body>
+</html>

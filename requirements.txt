@@ -1,0 +1,16 @@
+# Step 1: Video to Audio Extraction
+moviepy==1.0.3
+pydub==0.25.1
+ffmpeg-python==0.2.0
+yt-dlp
+
+#step2 
+openai-whisper==20231117          # OpenAI Whisper (runs locally)
+torch>=2.2.0                      # PyTorch backend for Whisper
+torchaudio>=2.2.0   
+
+googletrans==4.0.0-rc1
+transformers==4.47.1
+sentencepiece==0.2.0
+accelerate==1.1.1
+python-multipart

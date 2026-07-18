@@ -1,0 +1,66 @@
+================================================================
+API DEPENDENCIES & COSTING OVERVIEW
+Project: Automated AI Video Dubbing Pipeline
+================================================================
+
+This document outlines the external APIs, local models, and scraping 
+libraries used in the video dubbing pipeline, along with their 
+associated purposes and estimated costs.
+
+1. SARVAM AI API (External / Commercial)
+----------------------------------------------------------------
+- Purpose: 
+  * Transcription (STT): Uses `saaras:v3` for high-quality Hinglish 
+    transcription and speaker diarization.
+  * Text-to-Speech (TTS): Uses `bulbul:v2` for generating natural 
+    dubbed audio in Indian regional languages (e.g., Hindi, Tamil).
+- Trigger: Used when `language_mode="hinglish"` or when the 
+  `target_language` is an Indian regional language.
+- Costing: Freemium API. Sarvam AI provides initial free tier credits 
+  which we utilize for our workflow. Beyond free credits, it is billed 
+  based on audio duration (STT) and character count (TTS).
+- Why Sarvam?: We specifically use Sarvam AI because we need to accurately
+  translate and dub videos into local Indian regional languages like 
+  Bengali, Punjabi, Marathi, Telugu, etc., where Sarvam provides 
+  industry-leading natural voices.
+- Requirement: `SARVAM_API_KEY` in .env.
+
+2. PYANNOTE / HUGGING FACE (Open Source / Local)
+----------------------------------------------------------------
+- Purpose: Speaker Diarization (`pyannote/speaker-diarization-community-1`).
+  Identifies "who spoke when" specifically for the English mode pipeline.
+- Trigger: Enabled by default for English `language_mode` to supplement Whisper.
+- Costing: $0 (Free). Runs completely locally. Compute/Hardware cost only.
+- Requirement: Free `HUGGINGFACE_TOKEN` is required to download the weights.
+
+3. FASTER-WHISPER (Open Source / Local)
+----------------------------------------------------------------
+- Purpose: Core Speech-to-Text engine for non-Hinglish audio.
+- Trigger: Used when `language_mode="english"`.
+- Costing: $0 (Free). It is executed entirely on local hardware (CPU/GPU).
+
+4. TRANSLATION (GOOGLE TRANSLATE / NLLB)
+----------------------------------------------------------------
+- Purpose: Translating detected transcripts into the target language.
+- Trigger: Runs in Step 3. Defaults to `deep_translator` (Google Translate).
+  Can fall back to Facebook's NLLB local model if configured.
+- Costing: $0 (Free). Google Translate uses scraping (no API key needed, 
+  but subject to IP rate limits). NLLB is a local model.
+
+5. EDGE-TTS (External Web API / Free)
+----------------------------------------------------------------
+- Purpose: Text-to-Speech generation for non-Indian languages 
+  (English, Spanish, French, etc.).
+- Trigger: Used when the `target_language` is a foreign/Western language.
+- Costing: $0 (Free). Leverages Microsoft Edge's Read-Aloud Azure endpoints. 
+  Requires internet access but has no API key and incurs zero direct costs.
+
+================================================================
+SUMMARY
+================================================================
+The pipeline heavily prioritizes cost-efficiency by utilizing free, open-source, 
+and local machine learning models (Whisper, Pyannote, Edge-TTS, NLLB/Google) for 
+Global languages. 
+
+Direct financial costs are ONLY incurred when processing Indian regional dialects, 
+which specifically route to the Sarvam AI commercial API for premium accuracy.
